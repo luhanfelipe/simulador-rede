@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulador de Infraestrutura de Rede</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topo">
+    <h1>Simulador de Infraestrutura de Rede</h1>
+    <p>Grafo direcionado e ponderado. Arraste os dispositivos para reorganizar o mapa.</p>
+  </header>
+
+  <main class="layout">
+    <aside class="painel">
+
+      <section class="bloco">
+        <h2>Novo dispositivo</h2>
+        <label for="no-nome">Nome</label>
+        <input id="no-nome" type="text" maxlength="30" placeholder="Ex.: Switch-A">
+        <label for="no-tipo">Tipo</label>
+        <select id="no-tipo">
+          <option value="Roteador">Roteador</option>
+          <option value="PC">PC</option>
+          <option value="Servidor">Servidor</option>
+        </select>
+        <button id="btn-add-no" class="primario">Adicionar dispositivo</button>
+      </section>
+
+      <section class="bloco">
+        <h2>Conexão</h2>
+        <label for="con-origem">De</label>
+        <select id="con-origem"></select>
+        <label for="con-destino">Para</label>
+        <select id="con-destino"></select>
+        <label for="con-latencia">Latência (ms)</label>
+        <input id="con-latencia" type="number" min="0.1" step="0.1" value="10">
+        <label class="check"><input id="con-bidir" type="checkbox" checked> Mão dupla (cria os dois sentidos)</label>
+        <div class="linha">
+          <button id="btn-conectar" class="primario">Conectar</button>
+          <button id="btn-desconectar">Remover conexão</button>
+        </div>
+      </section>
+
+      <section class="bloco">
+        <h2>Calcular rota</h2>
+        <label for="rota-origem">Origem</label>
+        <select id="rota-origem"></select>
+        <label for="rota-destino">Destino</label>
+        <select id="rota-destino"></select>
+        <label for="rota-metodo">Critério</label>
+        <select id="rota-metodo">
+          <option value="latencia">Menor latência (Dijkstra)</option>
+          <option value="saltos">Menos saltos (BFS)</option>
+        </select>
+        <div class="linha">
+          <button id="btn-rota" class="primario">Calcular rota</button>
+          <button id="btn-limpar-rota">Limpar destaque</button>
+        </div>
+      </section>
+
+      <section class="bloco">
+        <h2>Simular falha</h2>
+        <label for="falha-no">Dispositivo</label>
+        <select id="falha-no"></select>
+        <div class="linha">
+          <button id="btn-derrubar" class="perigo">Derrubar</button>
+          <button id="btn-recuperar">Recuperar</button>
+        </div>
+        <button id="btn-remover-no" class="discreto">Remover dispositivo da rede</button>
+      </section>
+
+      <section class="bloco">
+        <h2>Dados</h2>
+        <div class="linha">
+          <button id="btn-exemplo">Carregar exemplo</button>
+          <button id="btn-limpar">Limpar tudo</button>
+        </div>
+        <div class="linha">
+          <a id="link-exportar" class="botao" href="/api/exportar">Exportar JSON</a>
+          <label class="botao" for="input-importar">Importar JSON</label>
+          <input id="input-importar" type="file" accept="application/json,.json" hidden>
+        </div>
+      </section>
+
+    </aside>
+
+    <section class="area">
+      <div class="moldura">
+        <canvas id="canvas" width="900" height="600" aria-label="Mapa da rede"></canvas>
+      </div>
+
+      <ul class="legenda" aria-label="Legenda">
+        <li><i class="ponto" style="background:#3b82f6"></i>Roteador</li>
+        <li><i class="ponto" style="background:#8b5cf6"></i>PC</li>
+        <li><i class="ponto" style="background:#f59e0b"></i>Servidor</li>
+        <li><i class="ponto" style="background:#22c55e"></i>Rota calculada</li>
+        <li><i class="ponto" style="background:#ef4444"></i>Fora do ar</li>
+      </ul>
+
+      <div id="resultado" class="resultado" hidden></div>
+
+      <h2 class="titulo-log">Registro</h2>
+      <ul id="log" class="log"></ul>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

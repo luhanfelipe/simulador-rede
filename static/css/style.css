@@ -1,0 +1,158 @@
+:root {
+  --fundo: #eef1f5;
+  --painel: #ffffff;
+  --tinta: #1b2433;
+  --tinta-suave: #5b6676;
+  --borda: #d5dbe4;
+  --marinho: #0e1a2b;
+  --verde: #16a34a;
+  --vermelho: #dc2626;
+  --amarelo: #b45309;
+  --azul: #2563eb;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--tinta);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.45;
+}
+
+.topo {
+  background: var(--marinho);
+  color: #e8eef7;
+  padding: 16px 24px;
+}
+.topo h1 { margin: 0; font-size: 1.35rem; font-weight: 650; letter-spacing: 0.01em; }
+.topo p { margin: 2px 0 0; font-size: 0.9rem; color: #9fb0c7; }
+
+.layout {
+  display: grid;
+  grid-template-columns: 330px minmax(0, 1fr);
+  gap: 20px;
+  padding: 20px 24px 32px;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+/* ---------- Painel lateral ---------- */
+.painel { display: flex; flex-direction: column; gap: 14px; }
+
+.bloco {
+  background: var(--painel);
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  padding: 14px 16px 16px;
+}
+.bloco h2 { margin: 0 0 8px; font-size: 1rem; font-weight: 650; }
+
+label { display: block; margin: 8px 0 3px; font-size: 0.85rem; color: var(--tinta-suave); }
+label.check { display: flex; gap: 8px; align-items: center; color: var(--tinta); margin: 10px 0 4px; }
+
+input[type="text"], input[type="number"], select {
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--tinta);
+  font: inherit;
+}
+input:focus-visible, select:focus-visible, button:focus-visible, .botao:focus-visible {
+  outline: 2px solid var(--azul);
+  outline-offset: 1px;
+}
+
+.linha { display: flex; gap: 8px; margin-top: 10px; }
+.linha > * { flex: 1; }
+
+button, .botao {
+  display: inline-block;
+  text-align: center;
+  padding: 8px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  background: #f6f8fb;
+  color: var(--tinta);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+  text-decoration: none;
+}
+button:hover, .botao:hover { background: #e9eef5; }
+.bloco > button { width: 100%; margin-top: 10px; }
+
+button.primario { background: var(--azul); border-color: var(--azul); color: #fff; }
+button.primario:hover { background: #1d4fc4; }
+button.perigo { background: var(--vermelho); border-color: var(--vermelho); color: #fff; }
+button.perigo:hover { background: #b91c1c; }
+button.discreto { background: transparent; color: var(--tinta-suave); }
+
+/* ---------- Área do canvas ---------- */
+.area { min-width: 0; }
+
+.moldura {
+  background: var(--marinho);
+  border-radius: 8px;
+  border: 1px solid #1d2c44;
+  overflow: hidden;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+}
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  list-style: none;
+  padding: 0;
+  margin: 10px 2px;
+  font-size: 0.85rem;
+  color: var(--tinta-suave);
+}
+.legenda li { display: flex; align-items: center; gap: 6px; }
+.ponto { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+
+.resultado {
+  border: 1px solid var(--borda);
+  border-left-width: 5px;
+  border-radius: 6px;
+  background: var(--painel);
+  padding: 10px 14px;
+  margin: 8px 0 4px;
+}
+.resultado[hidden] { display: none; }
+.resultado p { margin: 2px 0; }
+.resultado .destaque { font-weight: 650; }
+.resultado.ok { border-left-color: var(--verde); }
+.resultado.aviso { border-left-color: var(--amarelo); background: #fffaf0; }
+.resultado.erro { border-left-color: var(--vermelho); background: #fff5f5; }
+
+.titulo-log { font-size: 0.95rem; margin: 16px 0 6px; }
+.log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 180px;
+  overflow-y: auto;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  background: var(--painel);
+  font-size: 0.85rem;
+}
+.log li { padding: 6px 12px; border-bottom: 1px solid #eef1f5; }
+.log li:last-child { border-bottom: 0; }
+.log li.ok { color: #166534; }
+.log li.aviso { color: var(--amarelo); }
+.log li.erro { color: var(--vermelho); }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; padding: 14px; }
+}
