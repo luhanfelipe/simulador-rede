@@ -9,28 +9,89 @@ arestas são cabos com latência em ms.
 - Frontend: HTML, CSS e JavaScript puro. O grafo é desenhado à mão em `<canvas>`.
 - Estado em memória no servidor (sem banco de dados). Exportar/importar em JSON.
 
-## Como rodar
+# 🌐 Simulador de Infraestrutura de Rede
 
-```bash
-# 1. (opcional) ambiente virtual
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+Trabalho prático da disciplina de **Algoritmos e Estruturas de Dados** (IFPE - Campus Igarassu), focado na implementação de **Grafos** como estrutura central da aplicação.
 
-# 2. dependências
+O projeto simula a topologia de uma rede de computadores, permitindo modelar dispositivos, criar conexões físicas com latência, calcular a melhor rota (por menor latência ou menor número de saltos) e simular falhas de rede (isolamento de sub-redes).
+
+## 🧠 Estruturas de Dados e Algoritmos
+
+O foco principal do trabalho é a implementação do zero (sem bibliotecas prontas como `networkx`):
+- **Lista de Adjacências:** O grafo é representado por um dicionário de dicionários (`_adj[origem][destino]`), otimizando a busca por conexões diretas.
+- **Algoritmo de Dijkstra:** Encontra a rota de menor latência entre dois dispositivos. Utiliza uma fila de prioridade (`heapq`), com complexidade `O((V + E) log V)`.
+- **Busca em Largura (BFS):** Encontra a rota com o menor número de saltos (arestas). Utiliza uma fila simples (`collections.deque`), com complexidade `O(V + E)`.
+- **Componentes Conectados (DFS):** Identifica se a rede foi dividida após uma falha. Utiliza uma busca em profundidade iterativa sobre os nós ativos, ignorando o sentido dos cabos (conectividade fraca).
+
+## 🏗️ Arquitetura do Projeto
+
+O código segue o padrão de Orientação a Objetos, com responsabilidades bem separadas:
+
+- **`models/`**: Contém as classes de domínio. `No` e `Aresta` validam seus próprios dados (encapsulamento com `@property`). `Grafo` gerencia a estrutura de dados e os algoritmos de busca.
+- **`algorithms/`**: Isola a lógica de cada algoritmo (Dijkstra, BFS, Componentes) para facilitar a manutenção e os testes.
+- **`app.py`**: A camada HTTP (Flask). Ela apenas traduz as requisições da API em chamadas para os métodos do `Grafo`.
+- **`static/` e `templates/`**: Interface do usuário em HTML, CSS e JavaScript puro. O grafo é desenhado à mão no `<canvas>`, com suporte a arrastar os nós com o mouse (posição salva no servidor).
+
+**Não há banco de dados:** O estado da rede fica inteiramente na memória RAM do servidor. Para persistir, use os botões de "Exportar" e "Importar" JSON.
+
+## 🚀 Como rodar
+
+### Pré-requisitos
+- Python 3.10 ou superior
+- pip
+
+### Passo a passo
+
+# 1. Clone o repositório e entre na pasta
+git clone <link-do-repositorio>
+cd simulador-rede
+
+# 2. Crie e ative um ambiente virtual
+python3 -m venv .venv
+source .venv/bin/activate   # No Windows: .venv\Scripts\activate
+
+# 3. Instale as dependências
 pip install -r requirements.txt
 
-# 3. iniciar o servidor
-python app.py
-```
+# 4. Inicie o servidor
+python3 app.py
+
+
+# Caso seja Windows com WSL integrado:
+
+# 1. Atualizar o sistema (pra garantir que o venv tá instalado):
+sudo apt update
+sudo apt install python3-venv -y
+
+# 2. Criar o ambiente virtual:
+python3 -m venv .venv
+
+# 3. Ativar o ambiente virtual:
+source .venv/bin/activate
+
+(O terminal deve mostrar um (.venv) no começo da linha).
+
+# 4. Instalar o Flask:
+pip install -r requirements.txt
+
+# 5. Rodar o projeto:
+python3 app.py
+
+# 6. Abrir no navegador do Windows:
+Como você tá no WSL, o navegador do Windows consegue acessar o localhost do WSL normalmente. Só abrir o Chrome/Edge e ir em:
+text
+
+http://127.0.0.1:5000
 
 Abra http://127.0.0.1:5000 no navegador. A rede de exemplo já vem carregada.
 
 > Com `debug=True` o Flask reinicia ao salvar um arquivo, e a rede volta ao
 > exemplo. Use "Exportar JSON" antes de editar o código se quiser guardar o mapa.
 
+
 ## Estrutura
 
-```
+
 simulador-rede/
 ├── app.py                  # rotas Flask e API JSON
 ├── requirements.txt
@@ -46,7 +107,7 @@ simulador-rede/
 └── static/
     ├── css/style.css
     └── js/script.js
-```
+
 
 ## Como usar
 
