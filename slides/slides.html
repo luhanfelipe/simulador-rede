@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de Infraestrutura de Rede</title>
+<style>
+:root{--bg:#0b1220;--bg2:#121c30;--linha:#223250;--txt:#e6edf7;--suave:#8fa3c0;--neon:#39ff88;--red:#ff4d5e;--mono:ui-monospace,"Cascadia Code",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.slide{position:absolute;inset:0;padding:6vh 7vw 9vh;display:none;flex-direction:column;justify-content:center;gap:2.2vh;background:radial-gradient(ellipse at 85% 0%,#14264a 0,var(--bg) 55%)}
+.slide.ativo{display:flex}
+h1{font-size:clamp(2rem,5.4vw,4.4rem);line-height:1.08;font-family:var(--mono);letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--neon)}
+h2{font-size:clamp(1.5rem,3.2vw,2.6rem);font-family:var(--mono);color:var(--neon);letter-spacing:-.01em}
+p,li{font-size:clamp(1rem,1.7vw,1.4rem);line-height:1.5;color:var(--txt)}
+.suave{color:var(--suave)}
+ul{padding-left:1.2em;display:grid;gap:.7vh}
+li::marker{color:var(--neon)}
+b{color:var(--neon);font-weight:600}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:3vw;align-items:center}
+.card{background:var(--bg2);border:1px solid var(--linha);border-radius:10px;padding:2vh 1.6vw}
+pre{background:#070d19;border:1px solid var(--linha);border-left:3px solid var(--neon);border-radius:8px;padding:1.6vh 1.4vw;overflow:auto}
+code{font-family:var(--mono);font-size:clamp(.75rem,1.28vw,1.05rem);line-height:1.5;color:#c9f7dc}
+.c{color:#6f84a3}
+svg{width:100%;height:auto;max-height:52vh;background:#0e1a2b;border:1px solid var(--linha);border-radius:10px}
+.alerta{border-left:4px solid var(--red);background:#2a1219;padding:1.4vh 1.2vw;border-radius:6px;font-size:clamp(.95rem,1.5vw,1.2rem)}
+.ok{border-left:4px solid var(--neon);background:#0f2a1f;padding:1.4vh 1.2vw;border-radius:6px;font-size:clamp(.95rem,1.5vw,1.2rem)}
+.tag{font-family:var(--mono);color:var(--neon);border:1px solid var(--neon);border-radius:20px;padding:.2em .8em;font-size:.9rem;display:inline-block;margin:0 .4em .4em 0}
+#nav{position:fixed;left:2vw;bottom:2.4vh;display:flex;gap:8px;z-index:5}
+#nav button{background:var(--bg2);color:var(--neon);border:1px solid var(--linha);border-radius:6px;width:40px;height:34px;font:inherit;font-size:1.1rem;cursor:pointer}
+#nav button:hover{border-color:var(--neon)}
+#nav button:focus-visible{outline:2px solid var(--neon);outline-offset:2px}
+#cont{position:fixed;right:2.2vw;bottom:2.4vh;font-family:var(--mono);color:var(--neon);font-size:1rem;z-index:5}
+#barra{position:fixed;left:0;bottom:0;height:3px;background:var(--neon);transition:width .25s;z-index:5}
+@media (max-width:800px){.cols{grid-template-columns:1fr}.slide{overflow:auto;justify-content:flex-start}}
+</style>
+</head>
+<body>
+
+<section class="slide">
+  <span class="tag">grafos · python · flask · canvas</span>
+  <h1>Simulador de<br><em>Infraestrutura de Rede</em></h1>
+  <p class="suave">Algoritmos e Estruturas de Dados · Prof. Milton Secundino · IFPE</p>
+  <p>Integrantes: <b>[Seu nome]</b> e <b>[Nome do parceiro(a)]</b></p>
+</section>
+
+<section class="slide">
+  <h2>O que é o projeto</h2>
+  <div class="cols">
+    <ul>
+      <li>Um simulador onde o administrador <b>monta a topologia</b> de uma rede: roteadores, PCs e servidores.</li>
+      <li>Calcula <b>a melhor rota</b> entre dois dispositivos.</li>
+      <li>Derruba dispositivos e mostra se a rede <b>ficou isolada</b>.</li>
+    </ul>
+    <div class="card">
+      <p class="suave">O problema</p>
+      <p>Em uma rede real, cabos e equipamentos falham. Para saber qual caminho usar, e se alguém ficou sem conexão, precisamos de um modelo que o computador consiga percorrer: <b>um grafo</b>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Modelagem do grafo</h2>
+  <div class="cols">
+    <ul>
+      <li><b>Nós</b> = dispositivos (Roteador, PC, Servidor)</li>
+      <li><b>Arestas</b> = cabos, cada um com uma <b>latência</b> em ms</li>
+      <li><b>Direcionado:</b> um cabo pode ser de mão única; mão dupla vira duas arestas</li>
+      <li><b>Ponderado:</b> o peso é a latência</li>
+      <li><b>Simples:</b> sem laços e sem arestas repetidas</li>
+    </ul>
+    <svg viewBox="0 0 420 220" aria-label="Exemplo de grafo ponderado">
+      <defs><marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#39ff88"/></marker></defs>
+      <g stroke="#39ff88" stroke-width="2" fill="none" marker-end="url(#s)">
+        <path d="M82 100L178 56"/><path d="M82 120L178 164"/><path d="M242 58L338 100"/><path d="M242 162L338 122"/>
+      </g>
+      <g font-family="monospace" font-size="14" fill="#e6edf7" text-anchor="middle">
+        <text x="120" y="68">5 ms</text><text x="120" y="162">12 ms</text><text x="300" y="68">3 ms</text><text x="300" y="168">4 ms</text>
+        <g fill="#14264a" stroke="#39ff88" stroke-width="2"><circle cx="60" cy="110" r="24"/><circle cx="210" cy="50" r="24"/><circle cx="210" cy="170" r="24"/><circle cx="360" cy="110" r="24"/></g>
+        <text x="60" y="115">PC</text><text x="210" y="55">R1</text><text x="210" y="175">R2</text><text x="360" y="115">SV</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Lista de adjacências</h2>
+  <p class="suave">Cada nó guarda só os vizinhos para onde ele tem cabo. Ocupa O(V + E) de memória.</p>
+  <div class="cols">
+    <svg viewBox="0 0 320 200" aria-label="Grafo A B C D">
+      <g stroke="#39ff88" stroke-width="2"><line x1="60" y1="100" x2="160" y2="40"/><line x1="60" y1="100" x2="160" y2="160"/><line x1="160" y1="40" x2="270" y2="100"/><line x1="160" y1="160" x2="270" y2="100"/></g>
+      <g fill="#14264a" stroke="#39ff88" stroke-width="2"><circle cx="60" cy="100" r="22"/><circle cx="160" cy="40" r="22"/><circle cx="160" cy="160" r="22"/><circle cx="270" cy="100" r="22"/></g>
+      <g font-family="monospace" font-size="16" fill="#e6edf7" text-anchor="middle"><text x="60" y="105">A</text><text x="160" y="45">B</text><text x="160" y="165">C</text><text x="270" y="105">D</text>
+      <text x="108" y="62" font-size="12" fill="#39ff88">2</text><text x="108" y="150" font-size="12" fill="#39ff88">5</text><text x="226" y="62" font-size="12" fill="#39ff88">3</text><text x="226" y="150" font-size="12" fill="#39ff88">1</text></g>
+    </svg>
+    <pre><code>_adj = {
+  A: { B: Aresta(2), C: Aresta(5) },
+  B: { A: Aresta(2), D: Aresta(3) },
+  C: { A: Aresta(5), D: Aresta(1) },
+  D: { B: Aresta(3), C: Aresta(1) },
+}
+<span class="c"># acesso direto: _adj[origem][destino]</span></code></pre>
+  </div>
+  <p class="suave">Classes: <b>No</b> (dispositivo), <b>Aresta</b> (origem, destino, latência), <b>Grafo</b> (guarda o dicionário e oferece inserir, remover e vizinhos).</p>
+</section>
+
+<section class="slide">
+  <h2>Dijkstra: menor latência</h2>
+  <p>Sempre expande o nó com <b>menor distância acumulada</b>, usando uma fila de prioridade (<code>heapq</code>). Complexidade O((V+E) log V). Exige pesos positivos.</p>
+  <pre><code>heap = [(0.0, origem)]
+while heap:
+    d, u = heapq.heappop(heap)
+    if u in visitados: continue
+    visitados.add(u)
+    if u == destino: break
+    for a in grafo.vizinhos(u):
+        nova = d + a.latencia
+        if nova &lt; dist.get(a.destino, inf):
+            dist[a.destino] = nova
+            anterior[a.destino] = u
+            heapq.heappush(heap, (nova, a.destino))</code></pre>
+</section>
+
+<section class="slide">
+  <h2>BFS: menor número de saltos</h2>
+  <p>Visita o grafo <b>em camadas</b> com uma fila (<code>deque</code>). A primeira vez que chega ao destino é pelo caminho com menos cabos. Complexidade O(V+E).</p>
+  <pre><code>fila = deque([origem]); visitados = {origem}
+while fila:
+    u = fila.popleft()
+    if u == destino: break
+    for a in grafo.vizinhos(u):
+        if a.destino not in visitados:
+            visitados.add(a.destino)
+            anterior[a.destino] = u
+            fila.append(a.destino)</code></pre>
+  <div class="ok">No exemplo do projeto, PC-01 → Servidor BD dá <b>27 ms</b> pelo Dijkstra e <b>4 saltos</b> pela BFS: os dois critérios escolhem caminhos diferentes.</div>
+</section>
+
+<section class="slide">
+  <h2>Componentes conectados</h2>
+  <p>Depois de uma falha, o sistema separa os nós <b>ativos</b> em grupos que ainda se alcançam (sem olhar o sentido dos cabos). Mais de um grupo significa <b>rede isolada</b>. DFS iterativa com pilha, O(V+E).</p>
+  <pre><code>pilha = [inicio]; visitados.add(inicio)
+while pilha:
+    u = pilha.pop()
+    componente.append(u)
+    for v in vizinhos[u]:
+        if v not in visitados:
+            visitados.add(v)
+            pilha.append(v)
+<span class="c"># len(componentes) &gt; 1  →  rede dividida</span></code></pre>
+</section>
+
+<section class="slide">
+  <h2>Interface gráfica</h2>
+  <div class="cols">
+    <svg id="svg-rota" viewBox="0 0 600 300" aria-label="Canvas com rota em verde"></svg>
+    <ul>
+      <li>Grafo desenhado à mão em <b>&lt;canvas&gt;</b>, sem bibliotecas.</li>
+      <li>Nós arrastáveis com o mouse.</li>
+      <li>Painel lateral: novo dispositivo, conexão com latência, calcular rota.</li>
+      <li>A rota calculada aparece em <b>verde</b>, com latência total e saltos.</li>
+    </ul>
+  </div>
+  <p class="suave">Ilustração do mapa. Para a apresentação, troque por um print real da tela.</p>
+</section>
+
+<section class="slide">
+  <h2>Simulação de falha</h2>
+  <div class="cols">
+    <svg id="svg-falha" viewBox="0 0 600 300" aria-label="Rede com R1 e R3 fora do ar"></svg>
+    <div style="display:grid;gap:2vh">
+      <ul>
+        <li>"Derrubar" marca o nó como inativo e ele fica <b style="color:var(--red)">vermelho</b>.</li>
+        <li><code>Grafo.vizinhos()</code> ignora nós inativos, então Dijkstra, BFS e DFS respeitam a falha.</li>
+        <li>O backend roda os componentes conectados e responde na hora.</li>
+      </ul>
+      <div class="alerta">ATENÇÃO: a rede ficou dividida em 2 sub-redes. Fora da maior: Servidor Web, Servidor BD.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Conclusão</h2>
+  <div class="cols">
+    <ul>
+      <li>Um mesmo grafo serve a vários problemas: <b>Dijkstra</b>, <b>BFS</b> e <b>DFS</b> dão respostas diferentes sobre a mesma estrutura.</li>
+      <li>Escolher a <b>estrutura certa</b> (lista de adjacências) simplifica os algoritmos.</li>
+      <li>Orientação a objetos separou dados (<code>No</code>, <code>Aresta</code>, <code>Grafo</code>) de algoritmos.</li>
+    </ul>
+    <div class="card">
+      <p class="suave">Por que grafos importam</p>
+      <p>Redes, mapas, redes sociais e dependências de software são grafos. Quem domina o modelo resolve todos esses problemas com as mesmas ferramentas.</p>
+    </div>
+  </div>
+  <p class="suave">Obrigado! Perguntas?</p>
+</section>
+
+<div id="nav"><button id="ant" aria-label="Slide anterior">‹</button><button id="prox" aria-label="Próximo slide">›</button></div>
+<div id="cont"></div>
+<div id="barra"></div>
+
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  let i = 0;
+  const ir = (n) => {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('ativo', k === i));
+    document.getElementById('cont').textContent = `${i + 1} / ${slides.length}`;
+    document.getElementById('barra').style.width = `${((i + 1) / slides.length) * 100}%`;
+    history.replaceState(null, '', '#' + (i + 1));
+  };
+  document.getElementById('ant').onclick = () => ir(i - 1);
+  document.getElementById('prox').onclick = () => ir(i + 1);
+  document.addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); ir(i + 1); }
+    else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); ir(i - 1); }
+    else if (e.key === 'Home') ir(0);
+    else if (e.key === 'End') ir(slides.length - 1);
+  });
+
+  /* Mapa ilustrativo da rede de exemplo */
+  const N = { 'PC-01': [60, 60, 'PC'], Gateway: [170, 150, 'R'], R1: [300, 70, 'R'], R2: [300, 235, 'R'],
+              R3: [430, 150, 'R'], Web: [545, 55, 'SV'], BD: [545, 245, 'SV'] };
+  const E = [['PC-01', 'Gateway', 2], ['Gateway', 'R1', 10], ['Gateway', 'R2', 15], ['R1', 'R2', 4],
+             ['R1', 'R3', 12], ['R2', 'R3', 5], ['R3', 'Web', 8], ['R3', 'BD', 6], ['R1', 'Web', 30], ['Web', 'BD', 3]];
+  function mapa(id, rota, caidos) {
+    const noRota = new Set(rota.slice(1).map((n, k) => rota[k] + '>' + n));
+    const verde = (a, b) => noRota.has(a + '>' + b) || noRota.has(b + '>' + a);
+    let s = '';
+    for (const [a, b, l] of E) {
+      const [x1, y1] = N[a], [x2, y2] = N[b];
+      const v = verde(a, b), m = caidos.includes(a) || caidos.includes(b);
+      s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${v ? '#39ff88' : m ? '#6b2a35' : '#51627f'}" stroke-width="${v ? 4 : 2}" ${m ? 'stroke-dasharray="6 5"' : ''}/>`;
+      s += `<text x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 - 5}" font-family="monospace" font-size="12" fill="${v ? '#39ff88' : '#9fb0c7'}" text-anchor="middle">${l} ms</text>`;
+    }
+    for (const [nome, [x, y, t]] of Object.entries(N)) {
+      const cor = caidos.includes(nome) ? '#ff4d5e' : rota.includes(nome) ? '#22c55e' : t === 'PC' ? '#8b5cf6' : t === 'SV' ? '#f59e0b' : '#3b82f6';
+      s += `<circle cx="${x}" cy="${y}" r="20" fill="${cor}" stroke="#fff" stroke-width="2"/>`;
+      s += `<text x="${x}" y="${y + 5}" font-family="sans-serif" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">${caidos.includes(nome) ? '✕' : t}</text>`;
+      s += `<text x="${x}" y="${y + 36}" font-family="sans-serif" font-size="12" fill="#e6edf7" text-anchor="middle">${nome}</text>`;
+    }
+    document.getElementById(id).innerHTML = s;
+  }
+  mapa('svg-rota', ['PC-01', 'Gateway', 'R1', 'R2', 'R3', 'BD'], []);
+  mapa('svg-falha', [], ['R1', 'R3']);
+
+  const inicial = parseInt(location.hash.slice(1), 10);
+  ir(Number.isNaN(inicial) ? 0 : inicial - 1);
+})();
+</script>
+</body>
+</html>
