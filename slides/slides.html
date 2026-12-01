@@ -41,10 +41,11 @@ svg{width:100%;height:auto;max-height:52vh;background:#0e1a2b;border:1px solid v
 <body>
 
 <section class="slide">
-  <span class="tag">PYTHON · HTML · CSS · JAVASCRIPT</span>
+  <span class="tag">PHYTHON · HTML · CSS · FLASK · CANVAS · JAVACRIPT · CLAUDE · GEMINI</span>
   <h1>Simulador de<br><em>Infraestrutura de Rede</em></h1>
   <p class="suave">Algoritmos e Estruturas de Dados · Prof. Milton Secundino · IFPE</p>
-  <p>Aluno: <b>Luhan Felipe Barbosa Leitão</b></p>
+  <p>Apresentado por: <b>Luhan Felipe Barbosa Leitão</b></p>
+  <p class="suave">Me, myself and I</p>
 </section>
 
 <section class="slide">
@@ -106,7 +107,7 @@ svg{width:100%;height:auto;max-height:52vh;background:#0e1a2b;border:1px solid v
   C: { A: Aresta(5), D: Aresta(1) },
   D: { B: Aresta(3), C: Aresta(1) },
 }
-<span class="c"># acesso direto: _adj[origem][destino]</span></code></pre>
+<span class="c"># exemplo ilustrativo (no código: _adj[origem][destino] -&gt; Aresta)</span></code></pre>
   </div>
   <div class="nota"><p><b>Por que lista e não uma tabela de todos contra todos?</b> A tabela (matriz) gasta V² de espaço, mesmo com poucos cabos. A lista gasta só o que existe: <b>V + E</b>. É como a agenda de contatos: cada um anota só quem conhece.</p></div>
   <p class="suave">No código: <b>No</b> (dispositivo), <b>Aresta</b> (origem, destino, latência) e <b>Grafo</b> (guarda o dicionário e oferece inserir, remover e listar vizinhos).</p>
@@ -119,15 +120,18 @@ svg{width:100%;height:auto;max-height:52vh;background:#0e1a2b;border:1px solid v
     <pre><code>heap = [(0.0, origem)]
 while heap:
     d, u = heapq.heappop(heap)
-    if u in visitados: continue
+    if u in visitados:
+        continue
     visitados.add(u)
-    if u == destino: break
-    for a in grafo.vizinhos(u):
-        nova = d + a.latencia
-        if nova &lt; dist.get(a.destino, inf):
-            dist[a.destino] = nova
-            anterior[a.destino] = u
-            heapq.heappush(heap, (nova, a.destino))</code></pre>
+    if u == destino:
+        break
+    for aresta in grafo.vizinhos(u):
+        v = aresta.destino
+        nova = d + aresta.latencia
+        if nova &lt; dist.get(v, float("inf")):
+            dist[v] = nova
+            anterior[v] = u
+            heapq.heappush(heap, (nova, v))</code></pre>
     <ol>
       <li>Distância da origem = 0, das outras = infinito.</li>
       <li>O <code>heapq</code> entrega o nó mais barato da fila.</li>
@@ -142,15 +146,17 @@ while heap:
   <h2>BFS: o caminho com menos saltos</h2>
   <p><b>Ideia:</b> andar <b>em camadas</b>. Primeiro os vizinhos da origem, depois os vizinhos deles, e assim por diante. Ignora a latência e só conta cabos.</p>
   <div class="cols">
-    <pre><code>fila = deque([origem]); visitados = {origem}
+    <pre><code>fila = deque([origem])
 while fila:
     u = fila.popleft()
-    if u == destino: break
-    for a in grafo.vizinhos(u):
-        if a.destino not in visitados:
-            visitados.add(a.destino)
-            anterior[a.destino] = u
-            fila.append(a.destino)</code></pre>
+    if u == destino:
+        break
+    for aresta in grafo.vizinhos(u):
+        v = aresta.destino
+        if v not in visitados:
+            visitados.add(v)
+            anterior[v] = u
+            fila.append(v)</code></pre>
     <ol>
       <li>Coloca a origem na fila e marca como visitada.</li>
       <li>Tira o primeiro da fila e olha seus vizinhos.</li>
@@ -165,7 +171,8 @@ while fila:
   <h2>Componentes conectados: a rede isolou?</h2>
   <p><b>Ideia:</b> depois de uma falha, separar os equipamentos ativos em <b>grupos que ainda se alcançam</b>. Cada grupo é uma sub-rede. Mais de um grupo = rede dividida.</p>
   <div class="cols">
-    <pre><code>pilha = [inicio]; visitados.add(inicio)
+    <pre><code>pilha = [inicio]
+visitados.add(inicio)
 while pilha:
     u = pilha.pop()
     componente.append(u)
