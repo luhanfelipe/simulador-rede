@@ -3,26 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-
 <title>Simulador de Infraestrutura de Rede</title>
 <style>
 :root{--bg:#0b1220;--bg2:#121c30;--linha:#223250;--txt:#e6edf7;--suave:#8fa3c0;--neon:#39ff88;--red:#ff4d5e;--mono:ui-monospace,"Cascadia Code",Menlo,Consolas,monospace}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-.slide{position:absolute;inset:0;padding:6vh 7vw 9vh;display:none;flex-direction:column;justify-content:center;gap:2.2vh;background:radial-gradient(ellipse at 85% 0%,#14264a 0,var(--bg) 55%)}
+.slide{position:absolute;inset:0;padding:5vh 6vw 9vh;overflow:auto;display:none;flex-direction:column;justify-content:center;gap:2.2vh;background:radial-gradient(ellipse at 85% 0%,#14264a 0,var(--bg) 55%)}
 .slide.ativo{display:flex}
 h1{font-size:clamp(2rem,5.4vw,4.4rem);line-height:1.08;font-family:var(--mono);letter-spacing:-.02em}
 h1 em{font-style:normal;color:var(--neon)}
 h2{font-size:clamp(1.5rem,3.2vw,2.6rem);font-family:var(--mono);color:var(--neon);letter-spacing:-.01em}
-p,li{font-size:clamp(1rem,1.7vw,1.4rem);line-height:1.5;color:var(--txt)}
+p,li{font-size:clamp(1.05rem,1.95vw,1.6rem);line-height:1.5;color:var(--txt)}
 .suave{color:var(--suave)}
-ul{padding-left:1.2em;display:grid;gap:.7vh}
-li::marker{color:var(--neon)}
+ul,ol{padding-left:1.3em;display:grid;gap:1vh}
+li::marker{color:var(--neon);font-weight:700}
+.nota{border-left:4px solid #5aa9ff;background:#0f2038;padding:1.4vh 1.2vw;border-radius:6px}
+.nota p,.ok p,.alerta p{font-size:clamp(1rem,1.7vw,1.4rem)}
 b{color:var(--neon);font-weight:600}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:3vw;align-items:center}
 .card{background:var(--bg2);border:1px solid var(--linha);border-radius:10px;padding:2vh 1.6vw}
 pre{background:#070d19;border:1px solid var(--linha);border-left:3px solid var(--neon);border-radius:8px;padding:1.6vh 1.4vw;overflow:auto}
-code{font-family:var(--mono);font-size:clamp(.75rem,1.28vw,1.05rem);line-height:1.5;color:#c9f7dc}
+code{font-family:var(--mono);font-size:clamp(.82rem,1.4vw,1.18rem);line-height:1.5;color:#c9f7dc}
 .c{color:#6f84a3}
 svg{width:100%;height:auto;max-height:52vh;background:#0e1a2b;border:1px solid var(--linha);border-radius:10px}
 .alerta{border-left:4px solid var(--red);background:#2a1219;padding:1.4vh 1.2vw;border-radius:6px;font-size:clamp(.95rem,1.5vw,1.2rem)}
@@ -40,37 +41,40 @@ svg{width:100%;height:auto;max-height:52vh;background:#0e1a2b;border:1px solid v
 <body>
 
 <section class="slide">
-  <span class="tag"> Python · HTML · CSS · JavaScript</span>
+  <span class="tag">PYTHON · HTML · CSS · JAVASCRIPT</span>
   <h1>Simulador de<br><em>Infraestrutura de Rede</em></h1>
   <p class="suave">Algoritmos e Estruturas de Dados · Prof. Milton Secundino · IFPE</p>
-  <p>Aluno: <b>Luhan Felipe Barbosa Leitão</b> </p>
+  <p>Aluno: <b>Luhan Felipe Barbosa Leitão</b></p>
 </section>
 
 <section class="slide">
   <h2>O que é o projeto</h2>
+  <p>É um programa que <b>simula uma rede de computadores</b> na tela. Quem usa é o administrador da rede, e ele consegue:</p>
   <div class="cols">
-    <ul>
-      <li>Um simulador onde o administrador <b>monta a topologia</b> de uma rede: roteadores, PCs e servidores.</li>
-      <li>Calcula <b>a melhor rota</b> entre dois dispositivos.</li>
-      <li>Derruba dispositivos e mostra se a rede <b>ficou isolada</b>.</li>
-    </ul>
+    <ol>
+      <li><b>Montar</b> a rede: adicionar PCs, servidores e roteadores e ligá-los com cabos.</li>
+      <li><b>Rotear:</b> escolher dois equipamentos e descobrir por onde o dado deve passar.</li>
+      <li><b>Falhar:</b> derrubar um equipamento, como numa pane real.</li>
+      <li><b>Diagnosticar:</b> ver se alguém ficou sem conexão.</li>
+    </ol>
     <div class="card">
-      <p class="suave">O problema</p>
-      <p>Em uma rede real, cabos e equipamentos falham. Para saber qual caminho usar, e se alguém ficou sem conexão, precisamos de um modelo que o computador consiga percorrer: <b>um grafo</b>.</p>
+      <p class="suave">O problema que ele resolve</p>
+      <p>Numa rede real, cabos e equipamentos falham o tempo todo. O administrador precisa saber <b>qual caminho usar</b> e <b>quem ficou isolado</b>. Para o computador responder isso, a rede vira um <b>grafo</b>.</p>
     </div>
   </div>
+  <div class="nota"><p><b>Resumindo:</b> rede de verdade → grafo na memória → algoritmos respondem as perguntas → resultado desenhado na tela.</p></div>
 </section>
 
 <section class="slide">
   <h2>Modelagem do grafo</h2>
   <div class="cols">
-    <ul>
-      <li><b>Nós</b> = dispositivos (Roteador, PC, Servidor)</li>
-      <li><b>Arestas</b> = cabos, cada um com uma <b>latência</b> em ms</li>
-      <li><b>Direcionado:</b> um cabo pode ser de mão única; mão dupla vira duas arestas</li>
-      <li><b>Ponderado:</b> o peso é a latência</li>
-      <li><b>Simples:</b> sem laços e sem arestas repetidas</li>
-    </ul>
+    <ol>
+      <li><b>Nó</b> = um dispositivo (Roteador, PC ou Servidor). É uma "bolinha".</li>
+      <li><b>Aresta</b> = um cabo entre dois dispositivos. É uma "linha".</li>
+      <li><b>Ponderado:</b> cada cabo tem um número, a <b>latência</b> (tempo em ms que o dado leva).</li>
+      <li><b>Direcionado:</b> a aresta tem sentido. Cabo de mão dupla = duas arestas, uma em cada direção.</li>
+      <li><b>Simples:</b> sem cabo ligando um nó a ele mesmo e sem cabos repetidos.</li>
+    </ol>
     <svg viewBox="0 0 420 220" aria-label="Exemplo de grafo ponderado">
       <defs><marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#39ff88"/></marker></defs>
       <g stroke="#39ff88" stroke-width="2" fill="none" marker-end="url(#s)">
@@ -83,6 +87,7 @@ svg{width:100%;height:auto;max-height:52vh;background:#0e1a2b;border:1px solid v
       </g>
     </svg>
   </div>
+  <div class="nota"><p><b>Analogia:</b> um mapa de estradas. As cidades são os nós, as estradas são as arestas e o tempo de viagem de cada estrada é o peso.</p></div>
 </section>
 
 <section class="slide">
@@ -103,13 +108,15 @@ svg{width:100%;height:auto;max-height:52vh;background:#0e1a2b;border:1px solid v
 }
 <span class="c"># acesso direto: _adj[origem][destino]</span></code></pre>
   </div>
-  <p class="suave">Classes: <b>No</b> (dispositivo), <b>Aresta</b> (origem, destino, latência), <b>Grafo</b> (guarda o dicionário e oferece inserir, remover e vizinhos).</p>
+  <div class="nota"><p><b>Por que lista e não uma tabela de todos contra todos?</b> A tabela (matriz) gasta V² de espaço, mesmo com poucos cabos. A lista gasta só o que existe: <b>V + E</b>. É como a agenda de contatos: cada um anota só quem conhece.</p></div>
+  <p class="suave">No código: <b>No</b> (dispositivo), <b>Aresta</b> (origem, destino, latência) e <b>Grafo</b> (guarda o dicionário e oferece inserir, remover e listar vizinhos).</p>
 </section>
 
 <section class="slide">
-  <h2>Dijkstra: menor latência</h2>
-  <p>Sempre expande o nó com <b>menor distância acumulada</b>, usando uma fila de prioridade (<code>heapq</code>). Complexidade O((V+E) log V). Exige pesos positivos.</p>
-  <pre><code>heap = [(0.0, origem)]
+  <h2>Dijkstra: o caminho de menor latência</h2>
+  <p><b>Ideia:</b> como um GPS. Começa na origem e sempre visita o nó <b>mais barato ainda não visitado</b>, corrigindo as distâncias quando acha um atalho.</p>
+  <div class="cols">
+    <pre><code>heap = [(0.0, origem)]
 while heap:
     d, u = heapq.heappop(heap)
     if u in visitados: continue
@@ -121,12 +128,21 @@ while heap:
             dist[a.destino] = nova
             anterior[a.destino] = u
             heapq.heappush(heap, (nova, a.destino))</code></pre>
+    <ol>
+      <li>Distância da origem = 0, das outras = infinito.</li>
+      <li>O <code>heapq</code> entrega o nó mais barato da fila.</li>
+      <li>Para cada vizinho: <b>nova = d + latência</b>. Se for menor que a anotada, atualiza e guarda de onde veio.</li>
+      <li>Ao chegar no destino, volta pelos "anteriores" e monta o caminho.</li>
+    </ol>
+  </div>
+  <div class="ok"><p><b>No projeto:</b> PC-01 → Servidor BD acumula 2 → 12 → 16 → 21 → <b>27 ms</b> (Gateway, R1, R2, R3, BD). Complexidade O((V+E) log V). Só funciona com pesos positivos.</p></div>
 </section>
 
 <section class="slide">
-  <h2>BFS: menor número de saltos</h2>
-  <p>Visita o grafo <b>em camadas</b> com uma fila (<code>deque</code>). A primeira vez que chega ao destino é pelo caminho com menos cabos. Complexidade O(V+E).</p>
-  <pre><code>fila = deque([origem]); visitados = {origem}
+  <h2>BFS: o caminho com menos saltos</h2>
+  <p><b>Ideia:</b> andar <b>em camadas</b>. Primeiro os vizinhos da origem, depois os vizinhos deles, e assim por diante. Ignora a latência e só conta cabos.</p>
+  <div class="cols">
+    <pre><code>fila = deque([origem]); visitados = {origem}
 while fila:
     u = fila.popleft()
     if u == destino: break
@@ -135,13 +151,21 @@ while fila:
             visitados.add(a.destino)
             anterior[a.destino] = u
             fila.append(a.destino)</code></pre>
-  <div class="ok">No exemplo do projeto, PC-01 → Servidor BD dá <b>27 ms</b> pelo Dijkstra e <b>4 saltos</b> pela BFS: os dois critérios escolhem caminhos diferentes.</div>
+    <ol>
+      <li>Coloca a origem na fila e marca como visitada.</li>
+      <li>Tira o primeiro da fila e olha seus vizinhos.</li>
+      <li>Vizinho novo? Marca, anota quem chegou nele e põe no fim da fila.</li>
+      <li>A primeira vez que o destino aparece é pelo caminho com <b>menos arestas</b>.</li>
+    </ol>
+  </div>
+  <div class="ok"><p><b>No projeto:</b> PC-01 → Servidor BD pela BFS tem <b>4 saltos</b> (Gateway, R1, R3, BD), mas custa <b>30 ms</b>. O Dijkstra achou 27 ms com 5 saltos. Por isso existem os dois critérios. Complexidade O(V+E).</p></div>
 </section>
 
 <section class="slide">
-  <h2>Componentes conectados</h2>
-  <p>Depois de uma falha, o sistema separa os nós <b>ativos</b> em grupos que ainda se alcançam (sem olhar o sentido dos cabos). Mais de um grupo significa <b>rede isolada</b>. DFS iterativa com pilha, O(V+E).</p>
-  <pre><code>pilha = [inicio]; visitados.add(inicio)
+  <h2>Componentes conectados: a rede isolou?</h2>
+  <p><b>Ideia:</b> depois de uma falha, separar os equipamentos ativos em <b>grupos que ainda se alcançam</b>. Cada grupo é uma sub-rede. Mais de um grupo = rede dividida.</p>
+  <div class="cols">
+    <pre><code>pilha = [inicio]; visitados.add(inicio)
 while pilha:
     u = pilha.pop()
     componente.append(u)
@@ -150,18 +174,26 @@ while pilha:
             visitados.add(v)
             pilha.append(v)
 <span class="c"># len(componentes) &gt; 1  →  rede dividida</span></code></pre>
+    <ol>
+      <li>Pega um equipamento ativo ainda não visitado e põe na pilha.</li>
+      <li>Tira da pilha, anota no grupo e empilha os vizinhos novos (isso é a <b>DFS</b>).</li>
+      <li>Quando a pilha esvazia, fechou um grupo. Repete com outro nó não visitado.</li>
+      <li>Conta os grupos. Os cabos são tratados sem sentido, porque a pergunta é só "existe ligação?".</li>
+    </ol>
+  </div>
+  <div class="nota"><p><b>Analogia:</b> ilhas. Se uma ponte cai e sobram duas ilhas, quem está numa não chega na outra. Complexidade O(V+E).</p></div>
 </section>
 
 <section class="slide">
   <h2>Interface gráfica</h2>
   <div class="cols">
     <svg id="svg-rota" viewBox="0 0 600 300" aria-label="Canvas com rota em verde"></svg>
-    <ul>
-      <li>Grafo desenhado à mão em <b>&lt;canvas&gt;</b>, sem bibliotecas.</li>
-      <li>Nós arrastáveis com o mouse.</li>
-      <li>Painel lateral: novo dispositivo, conexão com latência, calcular rota.</li>
-      <li>A rota calculada aparece em <b>verde</b>, com latência total e saltos.</li>
-    </ul>
+    <ol>
+      <li>Grafo desenhado à mão em <b>&lt;canvas&gt;</b>, sem bibliotecas: círculos para nós, setas para cabos, latência como rótulo.</li>
+      <li><b>Arrastar</b> os nós com o mouse reorganiza o mapa.</li>
+      <li><b>Painel lateral:</b> novo dispositivo, nova conexão (com latência e mão única ou dupla) e cálculo de rota.</li>
+      <li>A rota calculada fica em <b>verde</b>, com latência total e número de saltos.</li>
+    </ol>
   </div>
   <p class="suave">Ilustração do mapa. Para a apresentação, troque por um print real da tela.</p>
 </section>
@@ -171,27 +203,30 @@ while pilha:
   <div class="cols">
     <svg id="svg-falha" viewBox="0 0 600 300" aria-label="Rede com R1 e R3 fora do ar"></svg>
     <div style="display:grid;gap:2vh">
-      <ul>
-        <li>"Derrubar" marca o nó como inativo e ele fica <b style="color:var(--red)">vermelho</b>.</li>
-        <li><code>Grafo.vizinhos()</code> ignora nós inativos, então Dijkstra, BFS e DFS respeitam a falha.</li>
-        <li>O backend roda os componentes conectados e responde na hora.</li>
-      </ul>
-      <div class="alerta">ATENÇÃO: a rede ficou dividida em 2 sub-redes. Fora da maior: Servidor Web, Servidor BD.</div>
+      <ol>
+        <li>Clico em <b>Derrubar</b>: o nó vira <b style="color:var(--red)">vermelho</b> (✕) e os cabos dele ficam tracejados.</li>
+        <li><code>Grafo.vizinhos()</code> passa a ignorar esse nó, então Dijkstra, BFS e DFS já respeitam a falha.</li>
+        <li>O backend roda os componentes conectados e devolve o resultado na hora.</li>
+        <li>A tela mostra o aviso, e dá para <b>Recuperar</b> o nó depois.</li>
+      </ol>
+      <div class="alerta"><p>ATENÇÃO: a rede ficou dividida em 2 sub-redes. Fora da maior: Servidor Web, Servidor BD.</p></div>
     </div>
   </div>
+  <div class="nota"><p><b>Na demo:</b> derrubar só o R3 não isola ninguém (o Web ainda chega pelo R1). Derrubar R1 e R3 isola os dois servidores.</p></div>
 </section>
 
 <section class="slide">
   <h2>Conclusão</h2>
   <div class="cols">
-    <ul>
-      <li>Um mesmo grafo serve a vários problemas: <b>Dijkstra</b>, <b>BFS</b> e <b>DFS</b> dão respostas diferentes sobre a mesma estrutura.</li>
-      <li>Escolher a <b>estrutura certa</b> (lista de adjacências) simplifica os algoritmos.</li>
-      <li>Orientação a objetos separou dados (<code>No</code>, <code>Aresta</code>, <code>Grafo</code>) de algoritmos.</li>
-    </ul>
+    <ol>
+      <li>Um mesmo grafo responde perguntas diferentes: <b>Dijkstra</b> (mais rápido), <b>BFS</b> (menos saltos) e <b>DFS</b> (quem está isolado).</li>
+      <li>Escolher a estrutura certa, a <b>lista de adjacências</b>, deixou os algoritmos simples e eficientes.</li>
+      <li>A orientação a objetos separou os dados (<code>No</code>, <code>Aresta</code>, <code>Grafo</code>) dos algoritmos e da API.</li>
+      <li>Ver o grafo na tela ajudou a entender o que o algoritmo está fazendo.</li>
+    </ol>
     <div class="card">
       <p class="suave">Por que grafos importam</p>
-      <p>Redes, mapas, redes sociais e dependências de software são grafos. Quem domina o modelo resolve todos esses problemas com as mesmas ferramentas.</p>
+      <p>Internet, mapas e GPS, redes sociais, dependências entre pacotes de software e até redes elétricas são grafos. Com as mesmas ferramentas, resolvem-se todos esses problemas.</p>
     </div>
   </div>
   <p class="suave">Obrigado! Perguntas?</p>
